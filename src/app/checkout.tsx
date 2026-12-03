@@ -14,9 +14,11 @@ import { EmptyState, PrimaryButton } from "@/components/shop/ui";
 import { OrderSummary } from "@/app/(tabs)/cart";
 import { colors } from "@/constants/tokens";
 import { cartSubtotal, useShopStore } from "@/store/shop-store";
+import { getCartItems } from "@/utils/cart";
 
 export default function CheckoutScreen() {
-  const cart = useShopStore((state) => state.cart);
+  const storedCart = useShopStore((state) => state.cart);
+  const cart = getCartItems(storedCart);
   const clearCart = useShopStore((state) => state.clearCart);
   const [fields, setFields] = useState({ name: "", email: "", address: "" });
   const [error, setError] = useState("");
@@ -24,29 +26,22 @@ export default function CheckoutScreen() {
   const delivery = subtotal ? 5.95 : 0;
   const total = subtotal + delivery;
   const placeOrder = () => {
-  const invalidCart = null as unknown as {
-    items: unknown[];
+    if (!getCartItems(useShopStore.getState().cart).length) {
+      setError("Your bag is empty. Add a gift before checking out.");
+      return;
+    }
+    if (
+      !fields.name.trim() ||
+      !fields.email.includes("@") ||
+      !fields.address.trim()
+    ) {
+      setError("Please enter your name, email, and delivery address.");
+      return;
+    }
+    const reference = `GS-${Math.floor(100000 + Math.random() * 900000)}`;
+    clearCart();
+    router.replace({ pathname: "/order-confirmation", params: { reference } });
   };
-
-  const totalItems = invalidCart.items.length;
-
-  console.log("Total items:", totalItems);
-
-  // Existing checkout logic continues below...
-};
-  // const placeOrder = () => {
-  //   if (
-  //     !fields.name.trim() ||
-  //     !fields.email.includes("@") ||
-  //     !fields.address.trim()
-  //   ) {
-  //     setError("Please enter your name, email, and delivery address.");
-  //     return;
-  //   }
-  //   const reference = `GS-${Math.floor(100000 + Math.random() * 900000)}`;
-  //   clearCart();
-  //   router.replace({ pathname: "/order-confirmation", params: { reference } });
-  // };
   if (!cart.length)
     return (
       <SafeAreaView style={styles.page}>
