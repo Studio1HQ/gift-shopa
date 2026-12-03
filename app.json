@@ -35,7 +35,16 @@
           "imageWidth": 76
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      [
+        "@measuresh/react-native",
+        {
+          "androidApiKey": "msrsh_02feef5fbb0204140b3f49257eee64fa22e49f9d42d61ace2f2633ee5c99d8a3_529d5204",
+          "androidApiUrl": "https://ingest.measure.sh"
+          // "iosApiKey": "<ios-api-key>",
+          // "iosApiUrl": "<ios-api-url>"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
