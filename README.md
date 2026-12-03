@@ -1,56 +1,116 @@
-# Welcome to your Expo app 👋
+# Gift Shopping App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A simple React Native gift-shopping application built to demonstrate how [Measure](https://measure.sh/) and [Vorflux](https://vorflux.com/) can work together to monitor, investigate and fix production crashes.
 
-## Get started
+The application provides a basic shopping experience where users can browse gifts, add products to their cart and proceed to checkout. It serves as the example project for demonstrating how production monitoring data from Measure can be used by Vorflux to investigate application errors against an existing codebase.
 
-1. Install dependencies
+## App Screenshots
 
-   ```bash
-   npm install
-   ```
+The following screenshots show the main screens of the application.
 
-2. Start the app
+### Discover Screen
 
-   ```bash
-   npx expo start
-   ```
 
-In the output, you'll find options to open the app in a
+![Discover Screen](assets/images/outputs/home.png)
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+### Checkout Screen
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+![Checkout Screen](assets/images/outputs/checkout.png)
 
-## Get a fresh project
+### Order Confirmation
 
-When you're ready, run:
+![Order Confirmation Screen](assets/images/outputs/success.png)
+
+## Features
+
+- Browse available gifts.
+- View product details.
+- Add products to the shopping cart.
+- Manage cart items.
+- Calculate order subtotal, delivery fee and total.
+- Enter customer and delivery information during checkout.
+- Place a demo order and view the order confirmation screen.
+
+> **Note:** This is a demonstration application. Checkout does not process real payments or collect payment details.
+
+## Technologies Used
+
+- **React Native** – Cross-platform mobile application framework.
+- **Expo** – React Native development platform.
+- **Expo Router** – File-based application navigation.
+- **TypeScript** – Application development with static typing.
+- **Zustand** – State management for shopping cart functionality.
+- **Measure** – Application monitoring and production error investigation.
+- **Vorflux** – AI-assisted software development and debugging.
+
+## Getting Started
+
+### Prerequisites
+
+Before running the application, ensure you have the following installed:
+
+- Node.js
+- npm or another compatible package manager
+- Expo Go or an Android/iOS development environment
+
+### Installation
+
+Clone the repository:
 
 ```bash
-npm run reset-project
+git clone <repository-url>
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Navigate into the project directory:
 
-### Other setup steps
+```bash
+cd <project-directory>
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Install the project dependencies:
 
-## Learn more
+```bash
+npm install
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+Start the Expo development server:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+npx expo start
+```
 
-## Join the community
+Follow the instructions displayed in the terminal to run the application on an emulator, simulator or supported physical device.
 
-Join our community of developers creating universal apps.
+## Measure and Vorflux Integration
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+This project demonstrates a workflow that connects production monitoring with AI-assisted debugging.
+
+The workflow involves:
+
+1. **Monitor the application with Measure:** Capture application errors and collect relevant runtime information when a crash occurs.
+2. **Connect Measure to Vorflux:** Use the Model Context Protocol (MCP) to make relevant monitoring information accessible to Vorflux.
+3. **Investigate the crash:** Let Vorflux examine the captured error information and compare it with the existing React Native codebase.
+4. **Implement a fix:** Use Vorflux to propose and implement a correction.
+5. **Review the changes:** Validate the proposed fix and review the resulting code changes before merging.
+
+
+## Project Purpose
+
+This application is a practical example of how Measure and Vorflux can complement each other:
+
+- Measure provides visibility into issues occurring during application runtime.
+- Vorflux uses the available monitoring context alongside the application codebase to investigate and address those issues.
+
+Together, they demonstrate how production monitoring and AI-assisted development can form a continuous debugging workflow.
+
+## Resources
+
+- [Measure Documentation](https://docs.measure.sh/)
+- [Measure Website](https://measure.sh/)
+- [Vorflux Website](https://vorflux.com/)
+- [Expo Documentation](https://docs.expo.dev/)
+- [React Native Documentation](https://reactnative.dev/docs/getting-started)
+
+---
+
+Built as a demonstration project for exploring production crash investigation with Measure and Vorflux.
