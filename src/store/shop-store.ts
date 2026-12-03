@@ -3,6 +3,7 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
 import type { CartItem, Product } from "@/types/product";
+import { getCartItems } from "@/utils/cart";
 
 type ShopState = {
   cart: CartItem[];
@@ -21,20 +22,21 @@ export const useShopStore = create<ShopState>()(
       wishlistIds: [],
       addToCart: (product) =>
         set((state) => {
-          const present = state.cart.find((item) => item.id === product.id);
+          const cart = getCartItems(state.cart);
+          const present = cart.find((item) => item.id === product.id);
           return {
             cart: present
-              ? state.cart.map((item) =>
+              ? cart.map((item) =>
                   item.id === product.id
                     ? { ...item, quantity: item.quantity + 1 }
                     : item,
                 )
-              : [...state.cart, { ...product, quantity: 1 }],
+              : [...cart, { ...product, quantity: 1 }],
           };
         }),
       updateQuantity: (productId, change) =>
         set((state) => ({
-          cart: state.cart.flatMap((item) =>
+          cart: getCartItems(state.cart).flatMap((item) =>
             item.id !== productId
               ? [item]
               : item.quantity + change > 0
@@ -44,7 +46,7 @@ export const useShopStore = create<ShopState>()(
         })),
       removeFromCart: (productId) =>
         set((state) => ({
-          cart: state.cart.filter((item) => item.id !== productId),
+          cart: getCartItems(state.cart).filter((item) => item.id !== productId),
         })),
       toggleWishlist: (productId) =>
         set((state) => ({
@@ -61,7 +63,10 @@ export const useShopStore = create<ShopState>()(
   ),
 );
 
-export const cartItemCount = (cart: CartItem[]) =>
-  cart.reduce((total, item) => total + item.quantity, 0);
-export const cartSubtotal = (cart: CartItem[]) =>
-  cart.reduce((total, item) => total + item.price * item.quantity, 0);
+export const cartItemCount = (cart: unknown) =>
+  getCartItems(cart).reduce((total, item) => total + item.quantity, 0);
+export const cartSubtotal = (cart: unknown) =>
+  getCartItems(cart).reduce(
+    (total, item) => total + item.price * item.quantity,
+    0,
+  );

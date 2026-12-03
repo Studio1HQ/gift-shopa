@@ -6,9 +6,11 @@ import { EmptyState, PrimaryButton } from "@/components/shop/ui";
 import { colors } from "@/constants/tokens";
 import { cartItemCount, cartSubtotal, useShopStore } from "@/store/shop-store";
 import { formatCurrency } from "@/utils/currency";
+import { getCartItems } from "@/utils/cart";
 
 export default function CartScreen() {
-  const cart = useShopStore((state) => state.cart);
+  const storedCart = useShopStore((state) => state.cart);
+  const cart = getCartItems(storedCart);
   const updateQuantity = useShopStore((state) => state.updateQuantity);
   const removeFromCart = useShopStore((state) => state.removeFromCart);
   const subtotal = cartSubtotal(cart);
