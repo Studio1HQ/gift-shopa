@@ -105,7 +105,7 @@ Together, they demonstrate how production monitoring and AI-assisted development
 
 ## Resources
 
-- [Measure Documentation](https://docs.measure.sh/)
+- [Measure Documentation](https://measure.sh/docs)
 - [Measure Website](https://measure.sh/)
 - [Vorflux Website](https://vorflux.com/)
 - [Expo Documentation](https://docs.expo.dev/)
