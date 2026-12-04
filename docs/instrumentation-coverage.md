@@ -142,3 +142,12 @@ Cross-step user funnels need named entry events, stable identity rules, and a co
 8. Map the tested build to its source commit before any deployment or production claim.
 
 No deployment, analytics dashboard mutation, or live event injection forms part of this draft.
+
+## Draft validation state
+
+Draft PR: https://github.com/Studio1HQ/gift-shopa/pull/2
+Main-run verification passed: 34 tests, Expo lint, TypeScript, and Android JavaScript bundle export.
+Enabled-path tests use mocks; no ingestion check ran.
+Independent code review found no blockers for the disabled draft and assessed risk at 2/10.
+Independent testing and simplification failed before execution because the configured Codex weekly usage threshold stopped requests.
+The PR remains a draft. New collection remains disabled. Analytics coverage remains incomplete.

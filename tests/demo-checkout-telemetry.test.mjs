@@ -10,27 +10,35 @@ function loadTracker() {
     compilerOptions: { module: ts.ModuleKind.CommonJS },
   });
   const exports = {};
+  const sdkLoads = [];
   vm.runInNewContext(outputText, {
     exports,
-    require: () => assert.fail("Disabled collection must not load the SDK"),
+    require: (name) => {
+      sdkLoads.push(name);
+      return { Measure: { trackEvent: async () => {} } };
+    },
   });
-  return exports;
+  return { ...exports, sdkLoads };
 }
 
-test("application collection is off and does not load the native SDK", () => {
-  const { DEMO_CHECKOUT_COLLECTION_ENABLED, demoCheckoutTelemetry } = loadTracker();
+test("application collection is off and does not load the native SDK", async () => {
+  const { DEMO_CHECKOUT_COLLECTION_ENABLED, demoCheckoutTelemetry, sdkLoads } = loadTracker();
   assert.equal(DEMO_CHECKOUT_COLLECTION_ENABLED, false);
   demoCheckoutTelemetry.attempted();
   demoCheckoutTelemetry.rejected("invalid_delivery_fields");
   demoCheckoutTelemetry.completed();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(sdkLoads, []);
 });
 
 test("disabled tracker sends nothing", () => {
   const { createDemoCheckoutTracker } = loadTracker();
-  const tracker = createDemoCheckoutTracker({ enabled: false, send: () => assert.fail("Unexpected delivery") });
+  let sends = 0;
+  const tracker = createDemoCheckoutTracker({ enabled: false, send: () => { sends += 1; } });
   tracker.attempted();
   tracker.rejected("empty_or_invalid_cart");
   tracker.completed();
+  assert.equal(sends, 0);
 });
 
 test("enabled mock emits only the documented demo payload", () => {
