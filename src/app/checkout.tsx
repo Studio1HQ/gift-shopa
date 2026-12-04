@@ -15,6 +15,7 @@ import { OrderSummary } from "@/app/(tabs)/cart";
 import { colors } from "@/constants/tokens";
 import { cartSubtotal, useShopStore } from "@/store/shop-store";
 import { getCartItems } from "@/utils/cart";
+import { demoCheckoutTelemetry } from "@/utils/demo-checkout-telemetry";
 
 export default function CheckoutScreen() {
   const storedCart = useShopStore((state) => state.cart);
@@ -26,7 +27,9 @@ export default function CheckoutScreen() {
   const delivery = subtotal ? 5.95 : 0;
   const total = subtotal + delivery;
   const placeOrder = () => {
+    demoCheckoutTelemetry.attempted();
     if (!getCartItems(useShopStore.getState().cart).length) {
+      demoCheckoutTelemetry.rejected("empty_or_invalid_cart");
       setError("Your bag is empty. Add a gift before checking out.");
       return;
     }
@@ -35,12 +38,14 @@ export default function CheckoutScreen() {
       !fields.email.includes("@") ||
       !fields.address.trim()
     ) {
+      demoCheckoutTelemetry.rejected("invalid_delivery_fields");
       setError("Please enter your name, email, and delivery address.");
       return;
     }
     const reference = `GS-${Math.floor(100000 + Math.random() * 900000)}`;
     clearCart();
     router.replace({ pathname: "/order-confirmation", params: { reference } });
+    demoCheckoutTelemetry.completed();
   };
   if (!cart.length)
     return (
