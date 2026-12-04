@@ -63,7 +63,7 @@ function createStore(cart) {
 
 function renderCheckout(cart, fields = { name: "Ada", email: "ada@example.com", address: "1 Gift Road" }) {
   const { useShopStore, cartSubtotal } = createStore(cart);
-  const calls = { navigation: [], errors: [] };
+  const calls = { navigation: [], errors: [], telemetry: [] };
   let hookIndex = 0;
   const select = (selector) => selector(useShopStore.getState());
   select.getState = useShopStore.getState;
@@ -90,6 +90,13 @@ function renderCheckout(cart, fields = { name: "Ada", email: "ada@example.com", 
     "@/constants/tokens": { colors: {} },
     "@/store/shop-store": { cartSubtotal, useShopStore: select },
     "@/utils/cart": { getCartItems },
+    "@/utils/demo-checkout-telemetry": {
+      demoCheckoutTelemetry: {
+        attempted: () => calls.telemetry.push(["attempted"]),
+        rejected: (reason) => calls.telemetry.push(["rejected", reason]),
+        completed: () => calls.telemetry.push(["completed"]),
+      },
+    },
   });
   return { tree: CheckoutScreen(), calls, useShopStore };
 }
@@ -171,6 +178,12 @@ test("normal checkout clears the cart and replaces the route with confirmation",
   assert.equal(calls.navigation.length, 1);
   assert.equal(calls.navigation[0].pathname, "/order-confirmation");
   assert.match(calls.navigation[0].params.reference, /^GS-\d{6}$/);
+  assert.deepEqual(calls.telemetry, [["attempted"], ["completed"]]);
+  button.props.onPress();
+  assert.equal(calls.navigation.length, 1);
+  assert.deepEqual(calls.telemetry.slice(2), [
+    ["attempted"], ["rejected", "empty_or_invalid_cart"],
+  ]);
 });
 
 for (const fields of [
@@ -184,6 +197,9 @@ for (const fields of [
     assert.deepEqual(calls.errors, ["Please enter your name, email, and delivery address."]);
     assert.equal(calls.navigation.length, 0);
     assert.equal(useShopStore.getState().cart.length, 1);
+    assert.deepEqual(calls.telemetry, [
+      ["attempted"], ["rejected", "invalid_delivery_fields"],
+    ]);
   });
 }
 
@@ -195,6 +211,9 @@ for (const cart of [null, [], [null]]) {
     assert.equal(calls.navigation.length, 0);
     assert.deepEqual(calls.errors, ["Your bag is empty. Add a gift before checking out."]);
     assert.equal(useShopStore.getState().cart, cart);
+    assert.deepEqual(calls.telemetry, [
+      ["attempted"], ["rejected", "empty_or_invalid_cart"],
+    ]);
   });
 }
 
