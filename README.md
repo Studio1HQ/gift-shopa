@@ -81,6 +81,34 @@ npx expo start
 
 Follow the instructions displayed in the terminal to run the application on an emulator, simulator or supported physical device.
 
+## Reproduce CI checks
+
+Use Node.js 24 (24.3.0 or later) and the committed npm lockfile:
+
+```bash
+npm ci --no-audit --no-fund
+npm test
+CI=1 npm run lint
+CI=1 npm run typecheck
+```
+
+Keep install lifecycle scripts enabled. The existing `postinstall` command runs
+`patch-package` and applies `patches/expo-modules-jsi+58.0.24.patch`.
+Do not replace the locked install with dependency upgrades.
+
+The TypeScript command generates ignored Expo route declarations before checking
+types. It uses Expo's documented headless command, `expo customize tsconfig.json`.
+Do not commit or cache `.expo/types` or `expo-env.d.ts`.
+
+GitHub Actions runs these checks on pull requests and pushes to `master`.
+Pull requests use the exact head commit. The job records the commit and runtime
+versions, caches npm downloads only, and has read-only repository permissions.
+
+The existing checkout tests cover malformed carts, cart changes after render,
+delivery validation, totals, cart actions, and demo order completion.
+These mocked JavaScript checks do not verify a native build, device behavior,
+payment processing, or monitoring delivery. CI does not activate collection.
+
 ## Measure and Vorflux Integration
 
 This project demonstrates a workflow that connects production monitoring with AI-assisted debugging.

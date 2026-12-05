@@ -1,0 +1,45 @@
+name: Checkout regression checks
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checkout-checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CI: '1'
+      EXPO_NO_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Test the exact PR head, not GitHub's temporary merge commit.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Record revision and runtime
+        run: |
+          git rev-parse HEAD
+          node --version
+          npm --version
+      - name: Install locked dependencies and existing patches
+        # Keep postinstall enabled: patch-package applies patches/.
+        run: npm ci --no-audit --no-fund
+      - name: Checkout regression tests
+        run: npm test
+      - name: Lint
+        run: npm run lint
+      - name: Generate fresh Expo routes and check TypeScript
+        run: npm run typecheck
