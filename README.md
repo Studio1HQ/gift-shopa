@@ -51,7 +51,12 @@ Before running the application, ensure you have the following installed:
 
 - Node.js
 - npm or another compatible package manager
-- Expo Go or an Android/iOS development environment
+- An Android/iOS native development environment and a native development build for Measure validation (not stock Expo Go)
+
+This project uses Expo SDK 58 (`expo: ~58.1.0`) and the Measure custom native module.
+Stock Expo Go cannot load arbitrary custom native modules and does not validate this integration.
+See the [Expo 58 supported-library guidance](https://docs.expo.dev/versions/v58.0.0/sdk/third-party-overview.md)
+and [development-build guide](https://docs.expo.dev/develop/development-builds/introduction.md).
 
 ### Installation
 
@@ -73,11 +78,16 @@ Install the project dependencies:
 npm install
 ```
 
-Start the Expo development server:
+After installing a compatible native development build, start the Expo development server:
 
 ```bash
 npx expo start
 ```
+
+Starting Metro alone does not compile or install the Measure native module.
+Use the [native checkout reproduction and provenance handoff](docs/native-checkout-handoff.md)
+for build prerequisites, source-derived checks, and an unexecuted evidence template.
+Neither this procedure nor a web preview proves native checkout or monitoring delivery.
 
 Follow the instructions displayed in the terminal to run the application on an emulator, simulator or supported physical device.
 
