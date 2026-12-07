@@ -178,6 +178,35 @@ test("later untouched rehydrate still accepts saved cart", async () => {
   assert.equal(s.useShopStore.getState().cart[0].id, product.id);
 });
 
+test("untouched rehydrate after a previous cart mutation accepts the saved array", async () => {
+  const s = setup(record([product]));
+  await s.release();
+  s.add();
+  const before = s.useShopStore.getState().cart;
+  const pending = s.useShopStore.persist.rehydrate();
+  await s.release(1);
+  await pending;
+  const after = s.useShopStore.getState().cart;
+  assert.notEqual(after, before);
+  assert.equal(JSON.stringify(after), JSON.stringify(before));
+});
+
+for (const order of [[0, 1], [1, 0]]) {
+  test(`overlapping reads resolved ${order.join(" then ")} cannot restore a cleared cart`, async () => {
+    const s = setup(record([product]));
+    s.add();
+    const pending = s.useShopStore.persist.rehydrate();
+    s.useShopStore.getState().clearCart();
+    await s.release(order[0]);
+    await s.release(order[1]);
+    await pending;
+    assert.equal(s.reads.length, 2);
+    assert.equal(s.useShopStore.persist.hasHydrated(), true);
+    assertEmpty(s);
+    assert.equal(JSON.parse(s.saved()).state.cart.length, 0);
+  });
+}
+
 const malformed = [
   ["absent", null], ["invalid JSON", '{"state":'], ["null envelope", "null"],
   ["missing state", "{}"], ["null state", '{"state":null,"version":0}'],
