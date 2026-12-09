@@ -33,8 +33,10 @@ export const settle = () => new Promise((done) => setImmediate(done));
 
 // Each scenario gets a fresh JS realm, SDK module cache, store and bridge recorder.
 // No provider, native implementation, native renderer or persisted hydration runs.
-export function createHarness({ enabled = false, bridgeFailure, sdkImportFailure = false } = {}) {
+export function createHarness({ enabled = false, bridgeFailure, sdkImportFailure = false, pendingBridge = false } = {}) {
   const bridgeCalls = [];
+  const bridgePromises = [];
+  const bridgeSettlements = [];
   const sdkLoads = [];
   const lifecycle = [];
   const native = {
@@ -43,6 +45,16 @@ export function createHarness({ enabled = false, bridgeFailure, sdkImportFailure
     getDynamicConfig: async () => null,
     trackEvent: (...args) => {
       bridgeCalls.push(structuredClone(args));
+      if (pendingBridge) return new Promise((resolve, reject) => {
+        const entry = { status: "pending", settle(outcome) {
+          assert.equal(entry.status, "pending");
+          entry.status = outcome;
+          bridgeSettlements.push({ index: bridgePromises.indexOf(entry), outcome });
+          if (outcome === "resolve") resolve();
+          else reject(new Error("synthetic delayed bridge rejection"));
+        } };
+        bridgePromises.push(entry);
+      });
       if (bridgeFailure === "throw") throw new Error("synthetic bridge throw");
       if (bridgeFailure === "reject") return Promise.reject(new Error("synthetic bridge rejection"));
       return Promise.resolve();
@@ -119,13 +131,11 @@ export function createHarness({ enabled = false, bridgeFailure, sdkImportFailure
     "@/utils/cart": () => ({ getCartItems }),
   });
   const errors = [], navigation = [];
-  function render({ cart = [product], fields = validFields } = {}) {
-    store.useShopStore.setState({ cart });
-    let hook = 0;
+  function loadCheckout(react) {
     const select = (selector) => selector(store.useShopStore.getState());
     select.getState = store.useShopStore.getState;
     const { default: Checkout } = loadApp("src/app/checkout.tsx", {
-      "react": () => ({ useState: () => hook++ === 0 ? [fields, () => {}] : ["", (error) => errors.push(error)] }),
+      "react": () => react,
       "react/jsx-runtime": () => require("react/jsx-runtime"),
       "react-native": () => ({ ...nativePlatform, KeyboardAvoidingView: "KeyboardAvoidingView",
         ScrollView: "ScrollView", Text: "Text", TextInput: "TextInput", View: "View", StyleSheet: { create: (value) => value } }),
@@ -138,9 +148,43 @@ export function createHarness({ enabled = false, bridgeFailure, sdkImportFailure
       "@/utils/cart": () => ({ getCartItems }),
       "@/utils/demo-checkout-telemetry": () => telemetry,
     });
-    return Checkout();
+    return Checkout;
   }
-  return { telemetry, bridgeCalls, sdkLoads, lifecycle, errors, navigation, render,
+  function render({ cart = [product], fields = validFields } = {}) {
+    store.useShopStore.setState({ cart });
+    let hook = 0;
+    return loadCheckout({ useState: () => hook++ === 0 ? [fields, () => {}] : ["", (error) => errors.push(error)] })();
+  }
+  // A small hook host, not a React/native renderer. Unlike legacy render(), this
+  // never seeds or replaces the store. State slots survive store-driven renders.
+  function mountCheckout() {
+    const slots = [];
+    const renders = [];
+    let hook = 0, tree, disposed = false;
+    const Checkout = loadCheckout({ useState: (initial) => {
+      const index = hook++;
+      if (!(index in slots)) slots[index] = typeof initial === "function" ? initial() : initial;
+      return [slots[index], (next) => {
+        slots[index] = typeof next === "function" ? next(slots[index]) : next;
+        if (index === 1) errors.push(slots[index]);
+        rerender();
+      }];
+    } });
+    function rerender() {
+      assert.equal(disposed, false, "Disposed host must not render");
+      hook = 0;
+      tree = Checkout();
+      renders.push({ cart: store.useShopStore.getState().cart,
+        fields: { ...slots[0] }, error: slots[1], tree });
+      return tree;
+    }
+    const unsubscribe = store.useShopStore.subscribe(rerender);
+    rerender();
+    function dispose() { disposed = true; unsubscribe(); }
+    return { get tree() { return tree; }, slots, renders, rerender, dispose,
+      telemetry: telemetry.demoCheckoutTelemetry };
+  }
+  return { telemetry, bridgeCalls, sdkLoads, lifecycle, errors, navigation, render, mountCheckout, bridgePromises, bridgeSettlements,
     store: store.useShopStore,
     initialize: async () => { await loadSdk().Measure.init({ config: { autoStart: true, enableLogging: false } }); },
     loadedSdkFiles: () => [...sdkCache.keys()].map((file) => file.slice(sdkRoot.length + 1)),
