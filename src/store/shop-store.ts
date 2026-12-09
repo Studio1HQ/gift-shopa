@@ -59,6 +59,19 @@ export const useShopStore = create<ShopState>()(
     {
       name: "gift-shopa-store",
       storage: createJSONStorage(() => AsyncStorage),
+      merge: (persistedState, currentState) => {
+        const merged = {
+          ...currentState,
+          ...(persistedState as Partial<ShopState>),
+        };
+        return {
+          ...merged,
+          // Keep every string ID exactly; discard only invalid stored types.
+          wishlistIds: Array.isArray(merged.wishlistIds)
+            ? merged.wishlistIds.filter((id) => typeof id === "string")
+            : [],
+        };
+      },
     },
   ),
 );
