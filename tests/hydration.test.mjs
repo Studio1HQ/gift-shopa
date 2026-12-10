@@ -30,6 +30,8 @@ function loadSource(path, modules) {
 }
 const cartUtils = loadSource("../src/utils/cart.ts", {});
 const currency = loadSource("../src/utils/currency.ts", {});
+const telemetry = loadSource("../src/utils/demo-checkout-telemetry.ts", {});
+assert.equal(telemetry.DEMO_CHECKOUT_COLLECTION_ENABLED, false);
 function find(tree, predicate) {
   if (!tree || typeof tree !== "object") return;
   if (predicate(tree)) return tree;
@@ -71,6 +73,7 @@ function setup(initial) {
     "@/components/shop/ui": { EmptyState: "EmptyState", PrimaryButton: "PrimaryButton" },
     "@/constants/tokens": { colors: {} }, "@/store/shop-store": { ...store, useShopStore: select },
     "@/utils/cart": cartUtils, "@/utils/currency": currency,
+    "@/utils/demo-checkout-telemetry": telemetry,
   };
   const cart = loadSource("../src/app/(tabs)/cart.tsx", {
     ...common, "@/components/shop/cart-item": { CartItem: "CartItem" },
