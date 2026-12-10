@@ -15,6 +15,8 @@ type ShopState = {
   clearCart: () => void;
 };
 
+let cartAtHydrationStart: CartItem[];
+
 export const useShopStore = create<ShopState>()(
   persist(
     (set) => ({
@@ -59,6 +61,21 @@ export const useShopStore = create<ShopState>()(
     {
       name: "gift-shopa-store",
       storage: createJSONStorage(() => AsyncStorage),
+      onRehydrateStorage: (state) => {
+        cartAtHydrationStart = state.cart;
+      },
+      merge: (persistedState, currentState) => {
+        const merged = {
+          ...currentState,
+          ...(persistedState as Partial<ShopState>),
+        };
+        // Cart actions replace the array. Keep those newer changes when a
+        // pending storage read returns an older cart snapshot.
+        if (currentState.cart !== cartAtHydrationStart) {
+          merged.cart = currentState.cart;
+        }
+        return merged;
+      },
     },
   ),
 );
