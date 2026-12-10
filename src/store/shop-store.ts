@@ -74,6 +74,10 @@ export const useShopStore = create<ShopState>()(
         if (currentState.cart !== cartAtHydrationStart) {
           merged.cart = currentState.cart;
         }
+        // Keep every string ID exactly; discard only invalid stored types.
+        merged.wishlistIds = Array.isArray(merged.wishlistIds)
+          ? merged.wishlistIds.filter((id) => typeof id === "string")
+          : [];
         return merged;
       },
     },
